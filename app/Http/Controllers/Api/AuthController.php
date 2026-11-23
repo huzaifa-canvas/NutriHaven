@@ -18,6 +18,13 @@ class AuthController extends Controller
                 'member_full_name' => 'required',
                 'member_email' => 'required|email|unique:member,member_email',
                 'member_password' => 'required|min:6'
+            ], [
+                'member_full_name.required' => 'Please enter your full name.',
+                'member_email.required' => 'Please enter your email address.',
+                'member_email.email' => 'Please enter a valid email address.',
+                'member_email.unique' => 'This email is already registered. Please log in instead.',
+                'member_password.required' => 'Please enter a password.',
+                'member_password.min' => 'Your password must be at least 6 characters.',
             ]);
             $imageName = null;
             if ($request->hasFile('member_profile')) {
@@ -50,10 +57,11 @@ class AuthController extends Controller
             ], 201); 
         
     } catch (ValidationException $e) {
+            // Same response shape as before (live app); message now carries the first real error.
             return response()->json([
-                'message' => 'Validation failed',
+                'message' => $e->validator->errors()->first(),
                 'errors' => $e->errors(),
-            ], 422); 
+            ], 422);
     } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Something went wrong',
