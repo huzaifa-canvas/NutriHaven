@@ -12,7 +12,8 @@ use App\Models\MasterExercise;
  *
  * Rules agreed with the client:
  *  - Every group is optional: submitting nothing is a valid, completed onboarding.
- *  - Once a category is checked, its safety questions are required.
+ *  - Every question is optional, even in a checked category: members can skip any of them
+ *    and fill them in later from My Profile. Answers that are sent must still be valid options.
  *  - Free-text fields are optional and capped at 300 characters.
  *  - excluded_exercises is open for now (no validation); /options still suggests the
  *    master_exercises list. It will be validated against master_exercises later.
@@ -45,9 +46,9 @@ class HealthDetails
                         'headline' => 'A bit more about mobility',
                         'subhead' => 'This helps us pick the right positions and equipment for you.',
                         'questions' => [
-                            ['field' => 'uses_mobility_aid', 'label' => 'Do you use a wheelchair or another mobility aid?', 'type' => $yesNo, 'required' => true],
-                            ['field' => 'floor_transition_capable', 'label' => 'Can you get down to the floor and back up without help?', 'type' => $yesNo, 'required' => true],
-                            ['field' => 'standing_tolerance', 'label' => 'How long can you comfortably stand?', 'type' => 'single_select', 'required' => true, 'options' => [
+                            ['field' => 'uses_mobility_aid', 'label' => 'Do you use a wheelchair or another mobility aid?', 'type' => $yesNo, 'required' => false],
+                            ['field' => 'floor_transition_capable', 'label' => 'Can you get down to the floor and back up without help?', 'type' => $yesNo, 'required' => false],
+                            ['field' => 'standing_tolerance', 'label' => 'How long can you comfortably stand?', 'type' => 'single_select', 'required' => false, 'options' => [
                                 'not_long' => 'Not long',
                                 'a_few_minutes' => 'A few minutes',
                                 'as_long_as_i_need' => 'As long as I need',
@@ -67,14 +68,14 @@ class HealthDetails
                         'headline' => 'A bit more about your vision',
                         'subhead' => 'So we know whether to lean on visuals or talk you through it.',
                         'questions' => [
-                            ['field' => 'vision_type', 'label' => 'How would you describe your vision?', 'type' => 'single_select', 'required' => true, 'options' => [
+                            ['field' => 'vision_type', 'label' => 'How would you describe your vision?', 'type' => 'single_select', 'required' => false, 'options' => [
                                 'low_vision' => 'Low vision',
                                 'light_sensitive' => 'Light-sensitive',
                                 'blind' => 'Blind',
                                 'color_blind' => 'Color-blind',
                             ]],
-                            ['field' => 'needs_audio_cues', 'label' => 'Do you rely on spoken cues rather than on-screen demos?', 'type' => $yesNo, 'required' => true],
-                            ['field' => 'needs_high_contrast_ui', 'label' => 'Would larger text or higher contrast help?', 'type' => $yesNo, 'required' => true],
+                            ['field' => 'needs_audio_cues', 'label' => 'Do you rely on spoken cues rather than on-screen demos?', 'type' => $yesNo, 'required' => false],
+                            ['field' => 'needs_high_contrast_ui', 'label' => 'Would larger text or higher contrast help?', 'type' => $yesNo, 'required' => false],
                         ],
                     ],
                     'hearing' => [
@@ -82,8 +83,8 @@ class HealthDetails
                         'headline' => 'A bit more about hearing',
                         'subhead' => 'So audio cues get a visual or vibration backup when you need one.',
                         'questions' => [
-                            ['field' => 'needs_visual_cues', 'label' => 'Would you prefer visual or vibration cues instead of audio for timers and rep counts?', 'type' => $yesNo, 'required' => true],
-                            ['field' => 'needs_captions', 'label' => 'Do you need captions on video content?', 'type' => $yesNo, 'required' => true],
+                            ['field' => 'needs_visual_cues', 'label' => 'Would you prefer visual or vibration cues instead of audio for timers and rep counts?', 'type' => $yesNo, 'required' => false],
+                            ['field' => 'needs_captions', 'label' => 'Do you need captions on video content?', 'type' => $yesNo, 'required' => false],
                         ],
                     ],
                     'cognitive' => [
@@ -91,9 +92,9 @@ class HealthDetails
                         'headline' => 'A bit more about pacing',
                         'subhead' => 'So instructions land at the right speed and level of detail for you.',
                         'questions' => [
-                            ['field' => 'simplified_instructions', 'label' => 'Do you prefer single-step instructions over multi-step routines?', 'type' => $yesNo, 'required' => true],
-                            ['field' => 'extended_rest_periods', 'label' => 'Does a slower pace with longer rests between exercises help?', 'type' => $yesNo, 'required' => true],
-                            ['field' => 'avoid_high_stimulation', 'label' => 'Do fast-paced routines with lots of switching feel overwhelming?', 'type' => $yesNo, 'required' => true],
+                            ['field' => 'simplified_instructions', 'label' => 'Do you prefer single-step instructions over multi-step routines?', 'type' => $yesNo, 'required' => false],
+                            ['field' => 'extended_rest_periods', 'label' => 'Does a slower pace with longer rests between exercises help?', 'type' => $yesNo, 'required' => false],
+                            ['field' => 'avoid_high_stimulation', 'label' => 'Do fast-paced routines with lots of switching feel overwhelming?', 'type' => $yesNo, 'required' => false],
                         ],
                     ],
                     'other' => [
@@ -135,7 +136,7 @@ class HealthDetails
                     'diabetes' => [
                         'label' => 'Diabetes',
                         'questions' => [
-                            ['field' => 'on_glucose_medication', 'label' => 'Diabetes — on insulin or another blood-sugar medication?', 'type' => $yesNo, 'required' => true],
+                            ['field' => 'on_glucose_medication', 'label' => 'Diabetes — on insulin or another blood-sugar medication?', 'type' => $yesNo, 'required' => false],
                         ],
                     ],
                     'other' => [
@@ -154,7 +155,7 @@ class HealthDetails
         return [
             'label' => $name,
             'questions' => [
-                ['field' => 'severity', 'label' => "{$name} — how severe?", 'type' => 'single_select', 'required' => true, 'options' => [
+                ['field' => 'severity', 'label' => "{$name} — how severe?", 'type' => 'single_select', 'required' => false, 'options' => [
                     'mild' => 'Mild',
                     'avoid' => 'Avoid',
                     'severe' => 'Severe',
@@ -257,7 +258,6 @@ class HealthDetails
                     continue;
                 }
 
-                // A missing category object is reported through its required questions below.
                 $rules["{$profile}.{$catKey}"] = ['nullable', 'array'];
                 $messages["{$profile}.{$catKey}.array"] = self::MSG_GENERIC;
 
