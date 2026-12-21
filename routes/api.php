@@ -14,6 +14,10 @@ use App\Http\Controllers\Api\MasterExerciseController;
 use App\Http\Controllers\Api\WorkoutPlanController;
 use App\Http\Controllers\Api\WorkoutLogController;
 use App\Http\Controllers\Api\HealthDetailsController;
+use App\Http\Controllers\Api\MealController;
+use App\Http\Controllers\Api\FavoriteRecipeController;
+use App\Http\Controllers\Api\WaterLogController;
+use App\Http\Controllers\Api\NutritionGoalController;
 
 Route::fallback(function(){
     return response()->json([
@@ -65,6 +69,38 @@ Route::middleware('auth:sanctum')->group(
             Route::get('/', [HealthDetailsController::class, 'show']);
             Route::post('/', [HealthDetailsController::class, 'store']);
         });
+
+        // Meal Tracking (Spoonacular + manual meals are treated the same)
+        Route::prefix('meals')->group(function () {
+            Route::get('/periods', [MealController::class, 'periods']);
+            Route::get('/summary', [MealController::class, 'summary']);
+            Route::get('/list', [MealController::class, 'index']);
+            Route::get('/recent', [MealController::class, 'recent']);
+            Route::post('/create', [MealController::class, 'store']);
+
+            // Favorite (hearted) Spoonacular recipes
+            Route::prefix('favorites')->group(function () {
+                Route::get('/list', [FavoriteRecipeController::class, 'index']);
+                Route::get('/check/{spoonacularId}', [FavoriteRecipeController::class, 'check'])->whereNumber('spoonacularId');
+                Route::post('/create', [FavoriteRecipeController::class, 'store']);
+                Route::post('/delete/{spoonacularId}', [FavoriteRecipeController::class, 'destroy'])->whereNumber('spoonacularId');
+            });
+
+            Route::get('/{id}', [MealController::class, 'show'])->whereNumber('id');
+            Route::post('/update/{id}', [MealController::class, 'update'])->whereNumber('id');
+            Route::post('/delete/{id}', [MealController::class, 'destroy'])->whereNumber('id');
+        });
+
+        // Water Intake
+        Route::prefix('water')->group(function () {
+            Route::get('/list', [WaterLogController::class, 'index']);
+            Route::post('/create', [WaterLogController::class, 'store']);
+            Route::post('/delete/{id}', [WaterLogController::class, 'destroy'])->whereNumber('id');
+        });
+
+        // Daily nutrition goals (calories, macros, water)
+        Route::get('/nutrition-goals', [NutritionGoalController::class, 'show']);
+        Route::post('/nutrition-goals', [NutritionGoalController::class, 'store']);
 
         // Workout Logs
         Route::prefix('workout-logs')->group(function () {
